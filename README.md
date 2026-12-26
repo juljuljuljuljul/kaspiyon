@@ -9,5 +9,6 @@ Swim through a dark, painted reef with a little fish and find the animals that l
 
 ## Credits
 
-The underwater ambience is made from recordings by NOAA and the U.S. Navy,
-SanctSound project: https://doi.org/10.25921/saca-sp25
+Whale song: NOAA and the U.S. Navy, SanctSound project, https://doi.org/10.25921/saca-sp25
+
+Underwater ambience: made with ElevenLabs

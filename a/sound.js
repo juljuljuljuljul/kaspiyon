@@ -1,7 +1,7 @@
-// The sound of the reef: real recordings for the water, small electronic voices for the animals.
+// The sound of the reef: Julia's underwater ambience and bubbles, small electronic voices for the animals, real whale song at the end.
 // const sound = reefSound(audioContext, output);  await sound.load(name => arrayBuffer);  sound.start();
-// each frame: sound.frame({place, eye, speed, pan})   an animal: sound.animal('Octopus', pan)
-// Recordings: NOAA / U.S. Navy SanctSound, https://doi.org/10.25921/saca-sp25 (free to use)
+// each frame: sound.frame({place, eye})   an animal: sound.animal('Octopus', pan)
+// Whale song: NOAA / U.S. Navy SanctSound, https://doi.org/10.25921/saca-sp25 (free to use)
 (() => {
 // The voices use the notes of D major pentatonic (D E F# A B), so any two that overlap still fit together.
 const SEMI = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
@@ -97,13 +97,13 @@ const hall = c => {
   for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; y += (Math.random() * 2 - 1 - y) * (.3 - .25 * k); x[i] = y * (1 - k) ** 4 * Math.min(1, i / 900); } }
   return b;
 };
-const MIX = {'reef-water': .09, 'reef-life': .045, 'reef-whale': .24}, LOOP = {'reef-water': 47, 'reef-life': 53, 'reef-whale': 58};
+const MIX = {'reef-water': .9, 'reef-life': .3, 'reef-whale': .24}, LOOP = {'reef-water': 22, 'reef-life': 30, 'reef-whale': 58};
 
 window.reefSound = (c, output) => {
   const soft = c.createBiquadFilter(), cv = c.createConvolver(), far = c.createGain();
   soft.type = 'lowpass'; soft.frequency.value = 2400; soft.Q.value = .4; cv.buffer = hall(c); far.gain.value = .5;
   soft.connect(output); soft.connect(cv).connect(far).connect(output);
-  const bufs = {}, lane = {}; let on = false, swish = null;
+  const bufs = {}, lane = {}; let on = false;
   const glide = (param, v, time) => param.setTargetAtTime(v, c.currentTime, time);
   const api = {
     files: Object.keys(MIX), names: Object.keys(VOICES),
@@ -117,18 +117,14 @@ window.reefSound = (c, output) => {
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'reef-whale' ? 0 : MIX[n], t + 5);
         s.connect(f).connect(g).connect(output); s.start(t, .15); lane[n] = {g, f};
       }
-      const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner ? c.createStereoPanner() : null;
-      s.buffer = noise(c); s.loop = true; f.type = 'bandpass'; f.Q.value = .8; f.frequency.value = 300; g.gain.value = 0;
-      s.connect(f).connect(g); (p ? g.connect(p) : g).connect(output); s.start(t); swish = {g, f, p};
       api.t0 = t + 5.1;
     },
-    // place: how far along the reef, 0 to 1. eye: how open the whale's eye is, 0 to 1. speed: the little fish, 0 to 1. pan: where it is, -1 to 1
-    frame({place = 0, eye = 0, speed = 0, pan = 0}) {
+    // place: how far along the reef, 0 to 1. eye: how open the whale's eye is, 0 to 1
+    frame({place = 0, eye = 0}) {
       if (!on || c.currentTime < api.t0 || c.currentTime - (api.last || 0) < .08) return; api.last = c.currentTime;
       const deep = Math.max(0, (place - .8) / .2), w = lane['reef-whale'], l = lane['reef-life'];
       if (l) glide(l.g.gain, MIX['reef-life'] * (1 - .55 * deep) * (1 - .6 * eye), .8);        // the reef goes quiet before the whale
       if (w) { glide(w.g.gain, MIX['reef-whale'] * (.03 + .17 * deep + .75 * eye), 2.5); glide(w.f.frequency, 420 + 250 * deep + 1500 * eye, 2); }
-      const v = Math.min(1, speed); glide(swish.g.gain, .018 * v * v, v > .3 ? .08 : .3); glide(swish.f.frequency, 220 + 300 * v, .15); if (swish.p) glide(swish.p.pan, Math.max(-1, Math.min(1, pan)) * .6, .1);
     },
     // an animal says its phrase once. pan: where it is on the screen, -1 to 1
     animal(name, pan = 0) {
