@@ -97,7 +97,7 @@ const hall = c => {
   for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; y += (Math.random() * 2 - 1 - y) * (.3 - .25 * k); x[i] = y * (1 - k) ** 4 * Math.min(1, i / 900); } }
   return b;
 };
-const MIX = {'reef-water': .9, 'reef-life': .3, 'reef-whale': .24}, LOOP = {'reef-water': 22, 'reef-life': 30, 'reef-whale': 58};
+const MIX = {'reef-water': .9, 'reef-life': .4, 'reef-whale': .24}, LOOP = {'reef-water': 22, 'reef-life': 49.4, 'reef-whale': 58};
 
 window.reefSound = (c, output) => {
   const soft = c.createBiquadFilter(), cv = c.createConvolver(), far = c.createGain();
