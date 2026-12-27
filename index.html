@@ -162,7 +162,7 @@ body.gal nav{display:none}
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === '19e0a278c6' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === '71d50cd8ca' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();
@@ -292,7 +292,7 @@ const fill = (layer, list, p, base, hMin, hMax, gMin, gMax, x0, cls, avoid) => {
     const [k, sc0, fl] = pickFree(list, x, p, 300), sc = sc0 * (atEye(x, p) ? .5 : 1), h0 = Math.min(cap(k), hMin + rnd() * (hMax - hMin)) * sc, h = Math.min(h0, room(x, wOf(k, h0) * .8, p, base)), w = wOf(k, h);
     if (h < 90) continue;
     if (avoid && avoid(x, w)) continue;
-    out += html(v(k, layer), x, base + (WORLD.sink[k] || 0) - h, h, cls + (fl ? ' fl' : ''), cls ? sway() : '');
+    out += html(v(k, layer), x, (p <= P.mid && atEye(x + w, p) ? Math.max(base, 1000) : base) + (WORLD.sink[k] || 0) - h, h, cls + (fl ? ' fl' : ''), cls ? sway() : '');
   }
   return out;
 };
@@ -431,7 +431,7 @@ $('eye').insertAdjacentHTML('beforeend', `<img class="tear" data-src="a/${WH.tea
 creatures.push({id: WH.name, name: WH.name, k: WH.k, p: P.deep, x: eyeX, y: 415, r: 0, hw: 200, whale: true});
 const fitWhale = () => {
   const c = creatures[creatures.length - 1], el = $('eye'), full = wOf(WH.k, WH.h);
-  eyeH = WH.h * Math.min(1, viewW * .5 / (full * .405)); eyeW = wOf(WH.k, eyeH); c.y = innerHeight > innerWidth ? 380 : 385;
+  eyeH = WH.h * Math.min(1, viewW * (innerHeight > innerWidth ? .65 : .5) / (full * .405)); eyeW = wOf(WH.k, eyeH); c.y = innerHeight > innerWidth ? 380 : 385;
   el.style.height = `calc(var(--u)*${eyeH.toFixed(1)})`; el.style.top = `calc(var(--u)*${(c.y - eyeH * EY).toFixed(1)})`; el.style.transformOrigin = `${EX * 100}% ${EY * 100}%`; eyeAt = '';
 };
 let eyeLit = 0, eyeNear = 0, eyeWait = 0, eyeFrom = null, eyeAt = '', duskWas = '';
@@ -718,13 +718,13 @@ const tick = () => {
         if (!eyeFrom && eyeWait > .15) { eyeFrom = [eyeW * EX, eyeH * EY]; eyePull = 0; }   // its eye is the first thing to be seen
         if (eyeFrom && eyeLit < 1) {
           eyeLit = still ? 1 : Math.min(1, eyeLit + dt / 4.5);
-          const e = eyeLit * eyeLit * (3 - 2 * eyeLit), R = (60 + e * 2600) * u, m = eyeLit < 1 ? `radial-gradient(circle at ${(eyeFrom[0] * u).toFixed(0)}px ${(eyeFrom[1] * u).toFixed(0)}px,#000 ${(R * .45 * e).toFixed(0)}px,transparent ${R.toFixed(0)}px)` : 'none';
+          const e = eyeLit * eyeLit * (3 - 2 * eyeLit), R = (500 + e * 2200) * u, m = eyeLit < 1 ? `radial-gradient(circle at ${(eyeFrom[0] * u).toFixed(0)}px ${(eyeFrom[1] * u).toFixed(0)}px,#000 ${(R * .45 * e).toFixed(0)}px,transparent ${R.toFixed(0)}px)` : 'none';
           el.style.webkitMaskImage = m; el.style.maskImage = m;
         }
         if (eyeFrom && eyePull < 1) {
-          eyePull = still ? 1 : Math.min(1, eyePull + dt / 10);
-          const q = eyePull * eyePull * (3 - 2 * eyePull); el.style.transform = eyePull < 1 ? `scale(${(1 / (4 - 3 * q)).toFixed(4)})` : '';      // four times as far away, then nearer and nearer
-          el.style.opacity = (Math.min(1, eyeLit * 1.6) * (.5 + .5 * smooth(eyePull * 1.4))).toFixed(3);                          // paler while the water between is deep
+          eyePull = still ? 1 : Math.min(1, eyePull + dt / 6.5);
+          const q = eyePull * eyePull * (3 - 2 * eyePull); el.style.transform = eyePull < 1 ? `scale(${(1 / (1.648 - .648 * q)).toFixed(4)})` : '';      // a little further away, then nearer
+          el.style.opacity = smooth(eyeLit * 1.5).toFixed(3);
         }
         cry(el, dt);
         const at = ((c.x - eyeW * EX) * u).toFixed(1); if (at !== eyeAt) { eyeAt = at; el.style.left = at + 'px'; }
