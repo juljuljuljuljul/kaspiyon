@@ -86,7 +86,7 @@ const VOICES = {
   'Sea slug': v => v({ p: [[0,'D3'],[.5,'E3'],[.9,'D3'],[1.6,'F#3']], d: 1.6, a: .4, r: .6, g: .36, type: 'triangle', cut: 520, q: 5, vib: [2.2, 60], pan: at(-.3, .3) }),
   'Clam with a pearl': v => { v({ p: [[0,'A2'],[.5,'D3']], d: .4, a: .25, r: .2, g: .42, type: 'sawtooth', cut: 240, cutTo: 700, q: 5 }); glass(v, .62, 'D6', .26, 1.6, 0); glass(v, .74, 'A5', .12, 1.4, .3); v({ t: 1.75, p: [[0,'D3'],[.08,'A2']], d: .08, r: .15, g: .4, pluck: true }); },
   // the end: no melody of its own, only a warm chord that opens under the real whale song
-  'Mama and Papa Whale': v => { run(['D2','A2','D3','F#3','A3','E4'], .42, (n, t, i) => v({ t, p: n, d: 5.5 - t, a: 1.6, r: 5, g: .3 - i * .035, type: 'triangle', cut: 900, detune: 5, trem: [.35 + i * .07, .3], pan: at((i % 2 ? .13 : -.13) * i) })); glass(v, 3.1, 'D5', .06, 3, -.3); glass(v, 3.9, 'A5', .045, 3, .3); },
+  'Mama and Papa Whale': v => { run(['D2','A2','D3','F#3','A3','E4'], .3, (n, t, i) => v({ t, p: n, d: 6.5 - t, a: .8, r: 5, g: .3 - i * .035, type: 'triangle', cut: 900, detune: 5, trem: [.35 + i * .07, .3], pan: at((i % 2 ? .13 : -.13) * i) })); glass(v, 3.1, 'D5', .06, 3, -.3); glass(v, 3.9, 'A5', .045, 3, .3); },
 };
 // every animal at the same gentle level (measured), a little above the water
 const TRIM = /*TRIM*/{"Angelfish": 0.307, "Blue tang": 0.743, "Clownfish": 0.444, "Dolphin": 0.222, "Pufferfish": 0.213, "Lionfish": 0.449, "Sea turtle": 0.198, "Betta": 0.284, "Stingray": 0.184, "Eel": 0.423, "Seal": 0.229, "Butterflyfish": 0.498, "Narwhal": 0.246, "Hammerhead shark": 0.269, "Shark": 0.164, "Anglerfish": 0.276, "Jellyfish": 0.376, "Seahorse": 0.664, "Leafy seadragon": 0.391, "Octopus": 0.686, "Squid": 0.363, "Crab": 0.828, "Hermit crab": 0.295, "Lobster": 0.536, "Shrimp": 0.498, "Sea slug": 0.261, "Clam with a pearl": 0.246, "Mama and Papa Whale": 0.147}/*END*/;
@@ -115,13 +115,21 @@ window.reefSound = (c, output) => {
         const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = n === 'reef-whale' ? 450 : 12000; f.Q.value = .3;
         s.buffer = bufs[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP[n];      // the files hold a little more than one turn, so the join is never heard
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'reef-whale' ? 0 : MIX[n], t + 5);
-        s.connect(f).connect(g).connect(output); s.start(t, .15); lane[n] = {g, f};
+        s.connect(f).connect(g).connect(output); s.start(t, .15); lane[n] = {g, f, s};
       }
       api.t0 = t + 5.1;
     },
+    // the whales begin to appear: their deep call comes with them (it is 9 seconds into the recording), not whenever the loop gets there
+    whales() {
+      const w = lane['reef-whale']; if (!on || !w) return; const t = c.currentTime, g = c.createGain(), s = c.createBufferSource(); api.call = t;
+      w.g.gain.cancelScheduledValues(t); w.g.gain.setTargetAtTime(0, t, .15); try { w.s.stop(t + 1); } catch (e) {}
+      s.buffer = bufs['reef-whale']; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP['reef-whale'];
+      w.f = c.createBiquadFilter(); w.f.type = 'lowpass'; w.f.frequency.value = 1200; w.f.Q.value = .3;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(MIX['reef-whale'] * .85, t + .5); s.connect(w.f).connect(g).connect(output); s.start(t, 8.75); w.g = g; w.s = s;
+    },
     // place: how far along the reef, 0 to 1. eye: how open the whale's eye is, 0 to 1
     frame({place = 0, eye = 0}) {
-      if (!on || c.currentTime < api.t0 || c.currentTime - (api.last || 0) < .08) return; api.last = c.currentTime;
+      if (!on || c.currentTime < api.t0 || c.currentTime - (api.last || 0) < .08) return; api.last = c.currentTime; if (api.call !== undefined && c.currentTime - api.call < 7) { eye = Math.max(eye, .95); if (c.currentTime - api.call < .7) return; }
       const deep = Math.max(0, (place - .8) / .2), w = lane['reef-whale'], l = lane['reef-life'];
       if (l) glide(l.g.gain, MIX['reef-life'] * (1 - .55 * deep) * (1 - .6 * eye), .8);        // the reef goes quiet before the whale
       if (w) { glide(w.g.gain, MIX['reef-whale'] * (.03 + .17 * deep + .75 * eye), 2.5); glide(w.f.frequency, 420 + 250 * deep + 1500 * eye, 2); }
