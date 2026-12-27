@@ -162,7 +162,7 @@ body.gal nav{display:none}
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === '266554ae21' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === '41a700e90d' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();
@@ -637,7 +637,7 @@ const cry = (el, dt) => {
   if (still) { im.style.opacity = eyeLit < 1 ? 0 : .85; return; }
   if (eyePull < 1 || eyeNear < .35 || !gal.hidden) { if (tearT <= 0) return; }                              // only once the whole head shows and we are near
   tearT += dt; if (tearT < 0) return;
-  const grow = smooth(tearT / 3.4), t = Math.max(0, tearT - 4), fall = t * t / (t + 2.6), gone = smooth((t - 2.6) / 6);        // it gathers for 3 seconds, hangs a moment, then sinks for 8
+  const grow = smooth(tearT / 4), t = Math.max(0, tearT - 1.5), fall = t * t / (t + 2), gone = smooth((t - 4) / 6);        // one movement: it is already sinking while it still gathers, so it never stops
   const y = fall * eyeH * .026, x = Math.sin(t * .75) * smooth(t / 3) * eyeH * .008;
   im.style.transform = `translate3d(${(x * u).toFixed(2)}px,${(y * u).toFixed(2)}px,0) rotate(${(Math.sin(t * .75 + .8) * smooth(t / 3) * 3.5).toFixed(2)}deg) scale(${((.2 + .8 * grow) * (1 + gone * .28)).toFixed(4)},${((.12 + .88 * grow) * (1 + gone * .12)).toFixed(4)})`;
   im.style.opacity = (Math.min(1, grow * 1.6) * .92 * (1 - gone)).toFixed(3); im.style.filter = gone ? `blur(${(gone * 7 * u).toFixed(1)}px)` : '';
@@ -683,6 +683,7 @@ const grab = im => {
   const show = () => { im.style.opacity = ''; if (im.animate) im.animate([{opacity: 0}, {opacity: 1}], 600); };
   im.decode ? im.decode().then(show, show) : im.onload = im.onerror = show;
 };
+const duskers = [...things, ...swimmers].filter(t => [P.huge, P.far, P.mid].includes(t.p));      // what stands between the whale and the reef
 let cullAt = 1e9;
 const cull = () => {
   if (Math.abs(cam - cullAt) < 60) return; cullAt = cam;
@@ -728,8 +729,9 @@ const tick = () => {
         const at = ((c.x - eyeW * EX) * u).toFixed(1); if (at !== eyeAt) { eyeAt = at; el.style.left = at + 'px'; }
         eyeNear = eyeLit * Math.max(0, 1 - Math.max(0, far - 160) / 1800);                             // the music follows how close the whale is
         $('cover').style.opacity = (1 - .85 * eyeNear).toFixed(3);                                   // the dark opens and stays open, so the eye keeps its light when the fish swims off
-        const dusk = (.3 + .7 * Math.min(1, Math.max(0, (far - 100) / 1500))).toFixed(2);              // the reef behind sinks into the dark on the way there
-        if (dusk !== duskWas) { duskWas = dusk; for (const l of ['huge', 'far', 'mid']) $(l).style.opacity = dusk; }
+        const dusk = (.46 + .54 * Math.min(1, Math.max(0, (far - 100) / 1500))).toFixed(2);              // the reef behind sinks into the dark on the way there
+        if (dusk < 1 || duskWas < 1) for (const t of duskers) if (t.on !== false && t.dusk !== dusk) { t.dusk = dusk; t.el.style.filter = dusk < 1 ? `brightness(${dusk})` : ''; }   // darker, never see-through: the whale is behind them
+        duskWas = dusk;
         near = eyeNear > .6;
       }
       if (c.peek) { const pe = peekEls[c.id]; if (near) { pe.t = now; pe.el.classList.add('up'); } else if (now - pe.t > 1600) pe.el.classList.remove('up'); }
