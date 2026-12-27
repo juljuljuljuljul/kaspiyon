@@ -86,10 +86,10 @@ const VOICES = {
   'Sea slug': v => v({ p: [[0,'D3'],[.5,'E3'],[.9,'D3'],[1.6,'F#3']], d: 1.6, a: .4, r: .6, g: .36, type: 'triangle', cut: 520, q: 5, vib: [2.2, 60], pan: at(-.3, .3) }),
   'Clam with a pearl': v => { v({ p: [[0,'A2'],[.5,'D3']], d: .4, a: .25, r: .2, g: .42, type: 'sawtooth', cut: 240, cutTo: 700, q: 5 }); glass(v, .62, 'D6', .26, 1.6, 0); glass(v, .74, 'A5', .12, 1.4, .3); v({ t: 1.75, p: [[0,'D3'],[.08,'A2']], d: .08, r: .15, g: .4, pluck: true }); },
   // the end: no melody of its own, only a warm chord that opens under the real whale song
-  'The whale': v => { run(['D2','A2','D3','F#3','A3','E4'], .42, (n, t, i) => v({ t, p: n, d: 5.5 - t, a: 1.6, r: 5, g: .3 - i * .035, type: 'triangle', cut: 900, detune: 5, trem: [.35 + i * .07, .3], pan: at((i % 2 ? .13 : -.13) * i) })); glass(v, 3.1, 'D5', .06, 3, -.3); glass(v, 3.9, 'A5', .045, 3, .3); },
+  'Mama and Papa Whale': v => { run(['D2','A2','D3','F#3','A3','E4'], .42, (n, t, i) => v({ t, p: n, d: 5.5 - t, a: 1.6, r: 5, g: .3 - i * .035, type: 'triangle', cut: 900, detune: 5, trem: [.35 + i * .07, .3], pan: at((i % 2 ? .13 : -.13) * i) })); glass(v, 3.1, 'D5', .06, 3, -.3); glass(v, 3.9, 'A5', .045, 3, .3); },
 };
 // every animal at the same gentle level (measured), a little above the water
-const TRIM = /*TRIM*/{"Angelfish": 0.307, "Blue tang": 0.743, "Clownfish": 0.444, "Dolphin": 0.222, "Pufferfish": 0.213, "Lionfish": 0.449, "Sea turtle": 0.198, "Betta": 0.284, "Stingray": 0.184, "Eel": 0.423, "Seal": 0.229, "Butterflyfish": 0.498, "Narwhal": 0.246, "Hammerhead shark": 0.269, "Shark": 0.164, "Anglerfish": 0.276, "Jellyfish": 0.376, "Seahorse": 0.664, "Leafy seadragon": 0.391, "Octopus": 0.686, "Squid": 0.363, "Crab": 0.828, "Hermit crab": 0.295, "Lobster": 0.536, "Shrimp": 0.498, "Sea slug": 0.261, "Clam with a pearl": 0.246, "The whale": 0.147}/*END*/;
+const TRIM = /*TRIM*/{"Angelfish": 0.307, "Blue tang": 0.743, "Clownfish": 0.444, "Dolphin": 0.222, "Pufferfish": 0.213, "Lionfish": 0.449, "Sea turtle": 0.198, "Betta": 0.284, "Stingray": 0.184, "Eel": 0.423, "Seal": 0.229, "Butterflyfish": 0.498, "Narwhal": 0.246, "Hammerhead shark": 0.269, "Shark": 0.164, "Anglerfish": 0.276, "Jellyfish": 0.376, "Seahorse": 0.664, "Leafy seadragon": 0.391, "Octopus": 0.686, "Squid": 0.363, "Crab": 0.828, "Hermit crab": 0.295, "Lobster": 0.536, "Shrimp": 0.498, "Sea slug": 0.261, "Clam with a pearl": 0.246, "Mama and Papa Whale": 0.147}/*END*/;
 
 // the space around the voices: long and dark, like a sound carried through water
 const hall = c => {
