@@ -139,9 +139,10 @@ body.gal header{background:var(--bg);padding-bottom:18px}
 .sm.crawl img{transform-origin:50% 90%;animation-name:crawl}
 @keyframes crawl{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 #way{position:fixed;z-index:8;pointer-events:none;left:50%;top:calc(max(18px,env(safe-area-inset-top)) + 14px);width:clamp(180px,30vw,520px);height:1px;margin-left:calc(clamp(180px,30vw,520px) / -2);background:var(--ink);opacity:.9;transition:opacity .6s}
-#way i{position:absolute;left:0;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--accent);will-change:transform}
-@media(max-width:800px){#way{left:max(20px,4vw);right:max(20px,4vw);width:auto;margin:0;top:calc(max(18px,env(safe-area-inset-top)) + 42px)}#way i{width:8px;height:8px;margin:-4px}}
+#way i{position:absolute;left:0;top:50%;width:9px;height:9px;margin:-4.5px 0 0;border-radius:50%;background:var(--accent);will-change:transform}
+@media(max-width:800px){#way{left:max(20px,4vw);right:max(20px,4vw);width:auto;margin:0;top:calc(max(18px,env(safe-area-inset-top)) + 42px)}#way i{width:8px;height:8px;margin:-4px 0 0}}
 body.gal #way{opacity:0}
+#hright{margin-right:-7.8px}@media(max-width:800px){#hright{margin-right:-8.8px}}   /* the last icon's drawn edge, not its button, ends where the line ends */
 @media(orientation:landscape){.tall{visibility:hidden}}
 #eye,#papa,#mama{opacity:0;will-change:transform,opacity}
 #eye .tear{position:absolute;left:47.6%;top:55.2%;height:8.2%;width:auto;opacity:0;transform-origin:50% 0;pointer-events:none;will-change:transform,opacity}
@@ -168,7 +169,7 @@ body.gal nav{display:none}
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === '1ccd6ed055' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === 'd1b58275de' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();
@@ -444,7 +445,7 @@ const fitWhale = () => {
   el.style.height = `calc(var(--u)*${eyeH.toFixed(1)})`; el.style.top = `calc(var(--u)*${(y - eyeH * EY).toFixed(1)})`; el.style.transformOrigin = `${EX * 100}% ${EY * 100}%`;
   // Papa a little higher on the left, Mama a little lower on the right, clear of the rock. on an upright phone one above the other
   const [a, b] = folks; a.w = tall ? viewW * .88 : Math.min(760, viewW * .42); b.w = tall ? viewW * .78 : Math.min(640, viewW * .36);
-  a.x = tall ? viewW * .475 : viewW * .335; b.x = tall ? viewW * .53 : Math.min(viewW * .59, viewW - 370 - b.w / 2); a.y = tall ? 280 : 245; b.y = tall ? 484 : 500;
+  a.x = tall ? viewW * .35 : viewW * .335; b.x = tall ? viewW * .69 : Math.min(viewW * .59, viewW - 370 - b.w / 2); a.y = tall ? 280 : 245; b.y = tall ? 484 : 500;
   for (const f of folks) { f.h = f.w * dims[f.k][1] / dims[f.k][0]; const e = $(f.id); e.style.height = `calc(var(--u)*${f.h.toFixed(1)})`; e.style.top = `calc(var(--u)*${(f.y - f.h / 2).toFixed(1)})`; f.at = ''; }
 };
 let eyeLit = 0, eyeNear = 0, eyeWait = 0, eyeT = 0, duskWas = '', babyLit = 0, babyPull = 0, babyNear = 0;
@@ -745,7 +746,7 @@ const cull = () => {
 let wayW = 0, wayAt = '';
 addEventListener('resize', () => { wayW = 0; });
 const way = () => {
-  const el = $('way'); if (!wayW) wayW = el.clientWidth;
+  const el = $('way'); if (!wayW) wayW = el.clientWidth - el.firstElementChild.offsetWidth;   // the dot stays within the line
   const at = (Math.min(1, Math.max(0, cam / (W - viewW))) * wayW).toFixed(1); if (at !== wayAt) { wayAt = at; el.firstElementChild.style.transform = `translateX(${at}px)`; }
 };
 let lastT = performance.now();
