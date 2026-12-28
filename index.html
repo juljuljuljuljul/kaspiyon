@@ -112,7 +112,9 @@ body.gal header{background:var(--bg);padding-bottom:18px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);transition:opacity .8s;z-index:9;color:var(--dim)}
 #load.gone{opacity:0;pointer-events:none}
 #load .in{display:grid;justify-items:center;gap:26px}
-#load .car{height:auto;width:min(330px,62vw)}
+#lmark{position:relative}
+#lmark canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#load .car{display:block;transform:scaleX(-1);height:auto;width:min(330px,62vw)}
 #load .ldot{width:10px;height:10px;border-radius:50%;background:var(--glow);box-shadow:0 0 14px 4px var(--glow)}
 #load button{font:400 15px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:12px 28px;cursor:pointer}
 #load button:focus,#load button:focus-visible{outline:none;border-color:var(--ink)}
@@ -143,6 +145,8 @@ body.gal header{background:var(--bg);padding-bottom:18px}
 @media(max-width:800px){#way{left:max(20px,4vw);right:max(20px,4vw);width:auto;margin:0;top:calc(max(18px,env(safe-area-inset-top)) + 42px)}#way i{width:8px;height:8px;margin:-4px 0 0}}
 body.gal #way{opacity:0}
 #hright{margin-right:-7.8px}@media(max-width:800px){#hright{margin-right:-8.8px}}   /* the last icon's drawn edge, not its button, ends where the line ends */
+#eye .only{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(ellipse 14% 14% at 26.2% 42.3%,#000 60%,transparent);mask-image:radial-gradient(ellipse 14% 14% at 26.2% 42.3%,#000 60%,transparent)}
+#eye .only[hidden]{display:none}
 @media(orientation:landscape){.tall{visibility:hidden}}@media(orientation:portrait){.wide{visibility:hidden}}
 #night{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(#0b0d0c,#090b0b 60%,#04070a)}
 #eye,#papa,#mama,#kid{opacity:0;will-change:transform,opacity}
@@ -170,7 +174,7 @@ body.gal nav{display:none}
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === 'ba363cc040' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === 'f5223071ab' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();
@@ -449,7 +453,7 @@ const fitWhale = () => {
   for (const f of folks) { const q = LAY[f.id][tall ? 'tall' : 'wide']; f.w = Math.min(q.max, viewW * q.w); f.x = q.x * viewW; f.y = q.y; f.flip = q.flip ? -1 : 1; }
   for (const f of folks) { f.h = f.w * dims[f.k][1] / dims[f.k][0]; const e = $(f.id); e.style.height = `calc(var(--u)*${f.h.toFixed(1)})`; e.style.top = `calc(var(--u)*${(f.y - f.h / 2).toFixed(1)})`; f.at = ''; }
 };
-let eyeLit = 0, eyeNear = 0, eyeWait = 0, eyeT = 0, duskWas = '', babyLit = 0, babyPull = 0, babyNear = 0;
+let eyeLit = 0, eyeNear = 0, eyeWait = 0, eyeT = 0, duskWas = '', babyLit = 0, babyPull = 0, babyNear = 0, eyeOnly = null, bodyWas = -1;
 const total = creatures.length;
 
 // sky: stars and fireflies only in the dark
@@ -663,11 +667,14 @@ const cry = (el, dt) => {
 // the baby whale at the start. it fades in at once, cries, and stays behind in the dark when the fish swims off
 const baby = dt => {
   const el = $('eye'); if (!el.firstElementChild.naturalWidth) return;
-  babyLit = still ? 1 : Math.min(1, babyLit + dt / 1.8); babyPull = still ? 1 : Math.min(1, babyPull + dt / 8);
+  babyLit = still ? 1 : Math.min(1, babyLit + dt / 3.3); babyPull = still ? 1 : Math.min(1, babyPull + dt / 8);
   babyNear = smooth(babyLit) * smooth(1 - (cam - 120) / 1500);
   const on = babyNear > .002; if (el.hidden === on) { el.hidden = !on; el.style.display = on ? '' : 'none'; } if (!on) return;
   const z = 1 - .08 * (1 - babyPull) ** 3;
-  el.style.opacity = babyNear.toFixed(3); el.style.transform = `${afloat(17, 9, 0)} scale(${(BB.flip ? -z : z).toFixed(5)},${z.toFixed(5)})`;
+  // as in the book, the fish first sees the eye, then the whale around it (Julia, 28 Dec 09:59). short and soft: eyes alone in the dark were creepy
+  if (!eyeOnly) { eyeOnly = el.firstElementChild.cloneNode(); eyeOnly.className = 'only'; el.insertBefore(eyeOnly, el.children[1]); }
+  if (babyLit !== bodyWas) { bodyWas = babyLit; eyeOnly.style.opacity = smooth(babyLit * 3.3).toFixed(3); el.firstElementChild.style.opacity = smooth((babyLit * 3.3 - .9) / 2.4).toFixed(3); eyeOnly.hidden = babyLit === 1; }
+  el.style.opacity = smooth(1 - (cam - 120) / 1500).toFixed(3); el.style.transform = `${afloat(17, 9, 0)} scale(${(BB.flip ? -z : z).toFixed(5)},${z.toFixed(5)})`;
   el.style.left = ((eyeCx - cam * .62 - eyeW / 2 - (1 - P.deep) * K + cam * P.deep) * u).toFixed(1) + 'px';
   cry(el, dt);
 };
@@ -868,6 +875,14 @@ const srcs = [...new Set([...[...document.querySelectorAll('#stage img')].map(i 
 const fetchRest = () => { const q = [...new Set(later.map(a => a[1]))].filter(a => !srcs.includes(a)); const next = () => { const a = q.shift(); if (!a) return; const im = new Image(); im.onload = im.onerror = next; if (swimmers.some(s => s.cr && a === `a/${s.k}.webp`)) im.fetchPriority = 'high'; im.src = a; }; for (let i = 0; i < 4; i++) next(); };
 let done = 0, opened = false;
 const loadEl = $('load');
+{
+  const m = $('lmark'), im = m.querySelector('img'), wide = Math.min(330, innerWidth * .62) / u, f = makeFish(WORLD.carrier, -1, wide * dims[WORLD.carrier][1] / dims[WORLD.carrier][0], 90); f.px = -1;
+  let was = 0; const go = now => {
+    if (loadEl.hidden) return; requestAnimationFrame(go); if (!f.im.bmp || !im) return;
+    if (!f.cv.isConnected) { m.append(f.cv); im.style.visibility = 'hidden'; }
+    bend(f, Math.min(.05, (now - (was || now)) / 1000), .14); was = now; paint(f);
+  }; requestAnimationFrame(go);
+}
 const open = () => { if (opened) return; opened = true; fetchRest(); loadEl.classList.add('gone'); setTimeout(() => { loadEl.hidden = true; }, 900); requestAnimationFrame(tick); };
 const picsReady = new Promise(ok => {
   if (!srcs.length) ok();
