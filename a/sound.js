@@ -114,8 +114,9 @@ window.reefSound = (c, output) => {
         if (!bufs[n]) continue;
         const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = n === 'reef-whale' ? 450 : 12000; f.Q.value = .3;
         s.buffer = bufs[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP[n];      // the files hold a little more than one turn, so the join is never heard
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'reef-whale' ? 0 : MIX[n], t + 5);
-        s.connect(f).connect(g).connect(output); s.start(t, .15); lane[n] = {g, f, s};
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'reef-whale' ? MIX[n] * .6 : MIX[n], t + (n === 'reef-whale' ? .5 : 5));
+        if (n === 'reef-whale') { f.frequency.value = 1100; api.hello = t; }                        // the little whale is there from the first moment, so his call comes first: it is 9 seconds into the recording (Julia, 28 Dec)
+        s.connect(f).connect(g).connect(output); s.start(t, n === 'reef-whale' ? 8.75 : .15); lane[n] = {g, f, s};
       }
       api.t0 = t + 5.1;
     },
