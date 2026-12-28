@@ -141,7 +141,7 @@ body.phone #fmts{margin-left:6px;gap:3px}body.phone #fmts button{padding:6px 7px
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === '5a9d15dd86' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === 'ba363cc040' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();

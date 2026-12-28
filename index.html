@@ -170,7 +170,7 @@ body.gal nav{display:none}
 (async () => {
   try {
     const r = await fetch('a/version.txt?' + Date.now(), { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^[0-9a-f]{10}$/.test(v) || v === '5a9d15dd86' || sessionStorage.getItem('dyw-version') === v) return;
+    if (!/^[0-9a-f]{10}$/.test(v) || v === 'ba363cc040' || sessionStorage.getItem('dyw-version') === v) return;
     sessionStorage.setItem('dyw-version', v);
     await Promise.all(['./', 'index.html', 'play.html'].map(p => fetch(p, { cache: 'reload' }).then(q => q.text()).catch(() => 0)));
     if (!document.querySelector('.pc, #load.gone')) location.reload();
@@ -440,7 +440,7 @@ $('deep').insertAdjacentHTML('afterbegin', html(BB.k, 0, 0, 300, '', '', 'eye') 
 $('eye').insertAdjacentHTML('beforeend', `<img class="tear" data-src="a/${BB.tear}.webp" alt="">`);
 $('eye').querySelectorAll('img').forEach(i => { i.src = i.dataset.src; delete i.dataset.src; });      // it is there from the first moment
 creatures.push({id: WH.name, name: WH.name, k: WH.k, p: P.deep, x: eyeX, y: 390, r: 0, hw: 200, whale: true});
-const folks = [{id: 'papa', k: WH.papa, late: 0}, {id: 'mama', k: WH.mama, late: 1.1}, ...(LAY.kid ? [{id: 'kid', k: BB.k, late: 3}] : [])];
+const folks = [{id: 'papa', k: WH.papa, late: 0, sway: [5, 14, 0]}, {id: 'mama', k: WH.mama, late: 1.1, sway: [7, 11.5, 2.2]}, ...(LAY.kid ? [{id: 'kid', k: BB.k, late: 3, sway: [10, 9, 4.1]}] : [])];
 const fitWhale = () => {
   // each place: middle x and width as parts of the screen, middle y, the most it may measure, and which way it looks (as drawn: left)
   const tall = innerHeight > innerWidth, el = $('eye'), b = BB[tall ? 'tall' : 'wide'];
@@ -646,6 +646,7 @@ const steer = (f, tx, ty, ffx, gain, grip, vmax, dt) => {        // swims toward
 const nod = (f, dt) => { const p = Math.max(-.55, Math.min(.55, Math.atan2(f.vy, Math.abs(f.vx) + 260))); f.pitch += (p - f.pitch) * (1 - Math.exp(-dt * 7)); };
 let camV = 0, camWas = 0, far0 = null;            // far0: the furthest the cursor went since he last turned
 let tearT = -.6;                                   // seconds; below 0 the whale waits
+const afloat = (h, sec, ph) => { const a = still ? 0 : clock * 6.283 / sec + ph; return `translate3d(${(Math.sin(a * .62 + 1) * h * .55 * u).toFixed(2)}px,${(Math.sin(a) * h * u).toFixed(2)}px,0) rotate(${(Math.sin(a - .9) * h * .07).toFixed(3)}deg)`; };
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const cry = (el, dt) => {
   const im = el.querySelector('.tear'); if (!im || !babyLit) return;
@@ -666,7 +667,7 @@ const baby = dt => {
   babyNear = smooth(babyLit) * smooth(1 - (cam - 120) / 1500);
   const on = babyNear > .002; if (el.hidden === on) { el.hidden = !on; el.style.display = on ? '' : 'none'; } if (!on) return;
   const z = 1 - .08 * (1 - babyPull) ** 3;
-  el.style.opacity = babyNear.toFixed(3); el.style.transform = `scale(${(BB.flip ? -z : z).toFixed(5)},${z.toFixed(5)})`;
+  el.style.opacity = babyNear.toFixed(3); el.style.transform = `${afloat(17, 9, 0)} scale(${(BB.flip ? -z : z).toFixed(5)},${z.toFixed(5)})`;
   el.style.left = ((eyeCx - cam * .62 - eyeW / 2 - (1 - P.deep) * K + cam * P.deep) * u).toFixed(1) + 'px';
   cry(el, dt);
 };
@@ -780,7 +781,8 @@ const tick = () => {
         for (const f of folks) {                                        // they fade in out of the dark and come nearer, slower and slower
           const e = $(f.id), t = Math.max(0, eyeT - f.late), z = still ? 1 : 1 - .14 * (1 - Math.min(1, t / 13)) ** 3, at = `${((c.x - viewW / 2 + f.x - f.w / 2) * u).toFixed(1)}px`;
           if (at !== f.at) { f.at = at; e.style.left = at; }
-          if (t && t < 15) { e.style.opacity = still ? 1 : smooth(t / 3.2).toFixed(3); e.style.transform = `scale(${(z * f.flip).toFixed(5)},${z.toFixed(5)})`; }
+          if (t && t < 15) { e.style.opacity = still ? 1 : smooth(t / 3.2).toFixed(3); }
+          if (t && far < 4000) e.style.transform = `${afloat(...f.sway)} scale(${(z * f.flip).toFixed(5)},${z.toFixed(5)})`;
         }
         eyeNear = eyeLit * Math.max(0, 1 - Math.max(0, far - 160) / 1800);                             // the music follows how close the whales are
         const lit = Math.max(eyeNear, babyNear * .9);
